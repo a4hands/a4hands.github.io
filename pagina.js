@@ -138,7 +138,6 @@ for (const nome of ["pointerdown", "focusin"]) {
 }
 modoCompacto.addEventListener("change", () => abrirMenu(false));
 
-// A simulação da vaga continua a seção sobre o método de trabalho.
 const atalhos = [...navegacao.querySelectorAll("a")].map(link => ({
   link, destino: document.querySelector(link.hash)
 }));
@@ -162,122 +161,76 @@ window.addEventListener("scroll", agendarIndicacao, { passive: true });
 window.addEventListener("resize", agendarIndicacao);
 window.addEventListener("load", agendarIndicacao);
 
-// As ilustrações de rotina são locais. Nenhum clique gera um pedido real.
-function prepararExemplos() {
-  const opcoes = document.querySelector(".escolhas");
-  const botoes = opcoes.querySelectorAll("button");
-  function escolher(botao, animar) {
-    botoes.forEach(item => {
-      const selecionado = item === botao;
-      item.setAttribute("aria-pressed", String(selecionado));
-      item.getAttribute("aria-controls").split(" ").forEach(id => {
-        const alvo = document.getElementById(id);
-        alvo.toggleAttribute("inert", !selecionado);
-        if (selecionado && animar) revelar(alvo);
-      });
+// A lista é copiada para o movimento não ter fim visível. A cópia fica fora da
+// leitura de tela, e o botão pausa a faixa para quem prefere ler com calma.
+function prepararFaixa() {
+  const faixa = document.querySelector(".faixa");
+  const trilho = faixa.querySelector(".trilho");
+  const pausar = faixa.querySelector("#pausar-faixa");
+  const copia = trilho.firstElementChild.cloneNode(true);
+  copia.setAttribute("aria-hidden", "true");
+  function ajustar() {
+    const parada = reduzirMovimento.matches;
+    trilho.classList.toggle("correndo", !parada);
+    pausar.hidden = parada;
+    if (parada) copia.remove(); else trilho.append(copia);
+  }
+  pausar.addEventListener("click", () => {
+    const pausada = faixa.classList.toggle("pausada");
+    definirIcone(pausar, pausada ? "seguir" : "pausar", pausada ? "Retomar movimento" : "Pausar movimento");
+  });
+  reduzirMovimento.addEventListener("change", ajustar);
+  ajustar();
+}
+prepararFaixa();
+
+// Cada etapa aberta leva a van até o ponto correspondente.
+function prepararEstrada() {
+  const estrada = document.querySelector(".estrada");
+  const pontos = estrada.querySelectorAll(".paradas i");
+  document.querySelectorAll(".etapas details").forEach((etapa, posicao) => {
+    etapa.addEventListener("toggle", () => {
+      if (!etapa.open) return;
+      estrada.style.setProperty("--parada", posicao + 1);
+      pontos.forEach((ponto, i) => ponto.classList.toggle("feita", i <= posicao));
     });
-  }
-  for (const botao of botoes) {
-    botao.addEventListener("click", () => {
-      if (botao.getAttribute("aria-pressed") !== "true") escolher(botao, true);
-    });
-  }
-  escolher(botoes[0], false);
-  opcoes.hidden = false;
-  document.querySelector(".amostras").hidden = false;
-
-  const etapas = document.querySelectorAll(".andamento li");
-  const pronto = document.querySelector("#pronto");
-  const pedido = document.querySelector("#situacao-pedido");
-  pronto.addEventListener("click", () => {
-    const terminou = etapas[1].hasAttribute("aria-current");
-    etapas[terminou ? 1 : 2].removeAttribute("aria-current");
-    etapas[terminou ? 2 : 1].setAttribute("aria-current", "step");
-    pronto.querySelector("span").textContent = terminou ? "Refazer exemplo" : "Marcar como pronto";
-    pronto.querySelector("use").setAttribute("href", terminou ? "#voltar" : "#certo");
-    pedido.textContent = terminou ? "Já pode retirar o bolo" : "O pedido está em preparo";
-    revelar(pedido);
-  });
-
-  const horarios = document.querySelectorAll(".horarios button");
-  const agendamento = document.querySelector("#situacao-agenda");
-  const desmarcar = document.querySelector("#desmarcar");
-  function marcar(horario) {
-    horarios.forEach(item => item.setAttribute("aria-pressed", String(item === horario)));
-    agendamento.textContent = horario ? "Revisão marcada para amanhã às " + horario.textContent :
-      "Escolha um horário para agendar";
-    revelar(agendamento);
-    desmarcar.hidden = !horario;
-  }
-  for (const horario of horarios) {
-    horario.addEventListener("click", () => marcar(horario));
-  }
-  desmarcar.addEventListener("click", () => {
-    document.querySelector('.horarios [aria-pressed="true"]').focus({preventScroll: true});
-    marcar(null);
-  });
-
-  const unidades = document.querySelectorAll(".unidades span");
-  const estoque = document.querySelector("#situacao-estoque");
-  const vender = document.querySelector("#vender");
-  const repor = document.querySelector("#repor");
-  let saldo = unidades.length;
-  function definirSaldo(valor) {
-    saldo = valor;
-    unidades.forEach((item, indice) => item.classList.toggle("vendida", indice >= saldo));
-    estoque.textContent = saldo ? saldo + " em estoque" : "Esgotado";
-    revelar(estoque);
-    vender.setAttribute("aria-disabled", String(!saldo));
-    repor.hidden = saldo === unidades.length;
-  }
-  vender.addEventListener("click", () => {
-    if (saldo > 0) definirSaldo(saldo - 1);
-  });
-  repor.addEventListener("click", () => {
-    definirSaldo(unidades.length);
-    vender.focus({preventScroll: true});
   });
 }
-prepararExemplos();
+prepararEstrada();
 
-// Modelo didático da última vaga. O saldo da excursão é comum aos dois pedidos.
-// Inverter a ordem permite comparar o resultado sem usar dados de passageiros.
-function prepararBilhete() {
-  const bilhete = document.querySelector(".bilhete");
-  const reservar = document.querySelector("#reservar");
-  const vagas = document.querySelector("#vagas");
-  const resultado = document.querySelector("#resultado");
-  const fila = [...bilhete.querySelectorAll(".passageiros div")].map(linha => ({
-    nome: linha.querySelector("dt").textContent, estado: linha.querySelector("dd")
-  }));
-  reservar.hidden = false;
-  reservar.addEventListener("click", () => {
-    let disponiveis = 1;
-    for (const [posicao, pessoa] of fila.entries()) {
-      const confirmou = disponiveis > 0;
-      if (confirmou) disponiveis--;
-      pessoa.estado.textContent = confirmou ? "Reserva confirmada" : "Sem vaga";
-      pessoa.estado.classList.toggle("confirmada", confirmou);
-      revelar(pessoa.estado, 0, 6, posicao * 180);
+// Entradas durante a rolagem. Cada elemento aparece uma vez e permanece.
+function prepararEntradas() {
+  if (reduzirMovimento.matches || !window.IntersectionObserver) return;
+  const grupos = [
+    ".topo-faixa, .secao h2, .titulo-local p, .processo > div > p, .centro > *",
+    ".vitrine article", ".perfil > figure, .perfil > div", ".trajetoria li", "details"
+  ];
+  const alvos = [...document.querySelectorAll(".estrada, .convite, .letreiro")];
+  for (const seletor of grupos) {
+    for (const elemento of document.querySelectorAll(seletor)) {
+      const irmaos = [...elemento.parentElement.children].filter(item => item.matches(seletor));
+      elemento.style.setProperty("--espera", Math.min(irmaos.indexOf(elemento), 5) * 70 + "ms");
+      elemento.classList.add("surge");
+      alvos.push(elemento);
     }
-    vagas.textContent = disponiveis ? "1 vaga livre" : "Lotado";
-    resultado.textContent = fila[0].nome + " pediu primeiro. " + fila[1].nome + " recebeu o aviso antes de pagar.";
-    reservar.querySelector("span").textContent = "Inverter a ordem";
-    reservar.querySelector("use").setAttribute("href", "#voltar");
-    revelar(vagas);
-    revelar(resultado, 0, 4, 240);
-    if (bilhete.classList.contains("concluido") && !reduzirMovimento.matches) {
-      const van = bilhete.querySelector(".van");
-      van.getAnimations?.().forEach(animacao => {
-        animacao.currentTime = 0;
-        animacao.play();
-      });
-    }
-    bilhete.classList.add("concluido");
-    fila.reverse();
+  }
+  document.querySelectorAll(".blocos").forEach(grupo => {
+    [...grupo.children].forEach((peca, i) => peca.style.setProperty("--espera", i * 80 + "ms"));
   });
+  document.querySelectorAll(".letreiro b").forEach((letra, i) => letra.style.setProperty("--espera", i * 40 + "ms"));
+
+  const observador = new IntersectionObserver(entradas => {
+    for (const {target, isIntersecting, boundingClientRect} of entradas) {
+      // O que já ficou para trás em um salto por link também aparece.
+      if (!isIntersecting && boundingClientRect.top > 0) continue;
+      target.classList.add("visto");
+      observador.unobserve(target);
+    }
+  }, { rootMargin: "0px 0px -10% 0px", threshold: .1 });
+  document.documentElement.classList.add("animado");
+  alvos.forEach(alvo => observador.observe(alvo));
 }
-prepararBilhete();
+prepararEntradas();
 
 const demo = document.querySelector("#demonstracao");
 const imagem = demo.querySelector("#tela");
