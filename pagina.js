@@ -93,13 +93,14 @@ function aplicarTema(noturno) {
   }
 }
 
-try {
-  if (localStorage.getItem("tema") === "noite") aplicarTema(true);
-} catch {
-  // O site também pode ser aberto diretamente em disco, com armazenamento bloqueado.
-}
+// O tema salvo já foi aplicado no início da página, antes do primeiro desenho.
+if (document.documentElement.dataset.tema === "noite") aplicarTema(true);
 botaoTema.hidden = false;
+let trocaDeTema;
 botaoTema.addEventListener("click", () => {
+  document.documentElement.classList.add("trocando-tema");
+  clearTimeout(trocaDeTema);
+  trocaDeTema = setTimeout(() => document.documentElement.classList.remove("trocando-tema"), 1100);
   aplicarTema(document.documentElement.dataset.tema !== "noite");
   revelar(botaoTema.querySelector("svg"), 0, 3);
   try {
@@ -107,6 +108,11 @@ botaoTema.addEventListener("click", () => {
   } catch {
     // A escolha vale apenas para a página aberta.
   }
+});
+
+// O sol e a lua da ilustração também trocam o tema. É um atalho do botão do cabeçalho.
+document.querySelector(".panorama").addEventListener("click", evento => {
+  if (evento.target.matches(".astro")) botaoTema.click();
 });
 
 function abrirMenu(aberto) {
@@ -203,7 +209,7 @@ function prepararEntradas() {
   if (reduzirMovimento.matches || !window.IntersectionObserver) return;
   const grupos = [
     ".secao h2, .titulo-local p, .processo > div > p, .centro > *",
-    ".vitrine article", ".perfil > figure, .perfil > div", ".trajetoria li", "details"
+    ".vitrine article", ".perfil > figure", ".perfil > div > *", ".trajetoria li", "details"
   ];
   const alvos = [...document.querySelectorAll(".estrada, .convite, .letreiro")];
   for (const seletor of grupos) {
@@ -227,13 +233,108 @@ function prepararEntradas() {
     }
   };
   // A margem de cima inclui o que ficou para trás em um salto por link.
-  const observador = new IntersectionObserver(aoEntrar, { rootMargin: "99999px 0px -10% 0px", threshold: .1 });
+  const observador = new IntersectionObserver(aoEntrar, { rootMargin: "99999px 0px -4% 0px", threshold: .1 });
   // O letreiro encosta no fim da página, onde a margem acima nunca seria vencida.
   const observadorFinal = new IntersectionObserver(aoEntrar, { threshold: .2 });
   document.documentElement.classList.add("animado");
   alvos.forEach(alvo => (alvo.matches(".letreiro") ? observadorFinal : observador).observe(alvo));
 }
 prepararEntradas();
+
+// Na vitrine, cada produto percorre uma tarefa curta, como se alguém o usasse.
+// A demonstração roda uma vez quando aparece e de novo ao passar o mouse.
+function animarPassos(elemento, total, passos) {
+  return elemento.animate(passos.map(([tempo, estado]) => ({
+    ...estado, offset: tempo / total, easing: ritmo
+  })), { duration: total, fill: "both" });
+}
+const lado = (x, y = 0) => ({ transform: "translate(" + x + "%, " + y + "%)" });
+function tocar(x, y, inicio) {
+  const em = escala => "translate(" + x + "%, " + y + "%) scale(" + escala + ")";
+  return [
+    [inicio, { opacity: 0, transform: em(1.5) }],
+    [inicio + 260, { opacity: 1, transform: em(1) }],
+    [inicio + 400, { opacity: 1, transform: em(.72) }],
+    [inicio + 560, { opacity: 0, transform: em(1.1) }]
+  ];
+}
+const roteiros = {
+  viaja(quadro) {
+    const [busca, viagem, reserva] = quadro.querySelectorAll(".celular img");
+    const t = 4900;
+    return [
+      animarPassos(busca, t, [[0, lado(0)], [1150, lado(0)], [1600, lado(-28)], [3700, lado(-28)], [3701, lado(0)], [t, lado(0)]]),
+      animarPassos(viagem, t, [
+        [0, lado(101)], [1150, lado(101)], [1600, lado(0)], [1900, lado(0)], [2350, lado(0, -18)],
+        [3050, lado(0, -18)], [3500, lado(-28, -18)], [3700, lado(-28, -18)], [3701, lado(101)], [t, lado(101)]
+      ]),
+      animarPassos(reserva, t, [
+        [0, { ...lado(101), opacity: 1 }], [3050, { ...lado(101), opacity: 1 }], [3500, { ...lado(0), opacity: 1 }],
+        [4450, { ...lado(0), opacity: 1 }], [t, { ...lado(0), opacity: 0 }]
+      ]),
+      animarPassos(quadro.querySelector(".toque"), t, [
+        [0, { opacity: 0, transform: "translate(50%, 66%)" }], ...tocar(50, 66, 650),
+        ...tocar(50, 69.5, 2500), [t, { opacity: 0, transform: "translate(50%, 69.5%)" }]
+      ])
+    ];
+  },
+  vans(quadro) {
+    const acompanhar = quadro.querySelector(".anterior + img");
+    const t = 4700;
+    return [
+      animarPassos(acompanhar, t, [[0, lado(0)], [320, lado(101)], [1350, lado(101)], [1800, lado(0)], [t, lado(0)]]),
+      animarPassos(quadro.querySelector(".toque"), t, [
+        [0, { opacity: 0, transform: "translate(50%, 61%)" }], ...tocar(50, 61, 850),
+        [t, { opacity: 0, transform: "translate(50%, 61%)" }]
+      ]),
+      quadro.querySelector(".marcador").animate([
+        { ...lado(-108, 180), offset: 0 }, { ...lado(-108, 180), offset: .4 },
+        { ...lado(-72, 102), offset: .62 }, { ...lado(-44, 55), offset: .78 }, { ...lado(0), offset: 1 }
+      ], { duration: t, fill: "both" })
+    ];
+  }
+};
+const emCena = new Map();
+function encerrarRoteiro(quadro) {
+  emCena.get(quadro)?.forEach(animacao => animacao.cancel());
+  emCena.delete(quadro);
+}
+async function encenar(quadro, nome) {
+  if (emCena.has(quadro) || reduzirMovimento.matches || document.querySelector("dialog[open]")) return;
+  emCena.set(quadro, []);
+  const telas = [...quadro.querySelectorAll(".celular img")];
+  telas.forEach(tela => { tela.loading = "eager"; });
+  try {
+    await Promise.all(telas.map(tela => tela.decode()));
+  } catch {
+    emCena.delete(quadro);
+    return;
+  }
+  if (!emCena.has(quadro)) return;
+  const animacoes = roteiros[nome](quadro);
+  emCena.set(quadro, animacoes);
+  await Promise.all(animacoes.map(animacao => animacao.finished))
+    .then(() => encerrarRoteiro(quadro), () => {});
+}
+// Quando os dois produtos aparecem juntos, um espera o outro terminar.
+let vezNaVitrine = Promise.resolve();
+for (const projeto of document.querySelectorAll("[data-produto]")) {
+  const quadro = projeto.querySelector(".quadro");
+  const iniciar = () => encenar(quadro, projeto.dataset.produto);
+  if (window.IntersectionObserver) {
+    const vigia = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return;
+      vigia.disconnect();
+      vezNaVitrine = vezNaVitrine
+        .then(() => new Promise(liberar => setTimeout(liberar, 700)))
+        .then(iniciar);
+    }, { threshold: .6 });
+    vigia.observe(quadro);
+  }
+  projeto.addEventListener("pointerenter", evento => {
+    if (evento.pointerType === "mouse") iniciar();
+  });
+}
 
 const demo = document.querySelector("#demonstracao");
 const imagem = demo.querySelector("#tela");
@@ -280,10 +381,32 @@ for (const projeto of document.querySelectorAll("[data-produto]")) {
     produto = produtos[projeto.dataset.produto];
     demo.querySelector("#titulo-demo").textContent = produto.nome;
     demo.querySelector("#contexto-demo").textContent = produto.contexto;
-    mostrarTela(0);
-    ampliarTela(window.matchMedia("(max-width: 760px)").matches);
-    demo.showModal();
-    demo.scrollTop = 0;
+    const abrir = () => {
+      mostrarTela(0);
+      ampliarTela(window.matchMedia("(max-width: 760px)").matches);
+      demo.showModal();
+      demo.scrollTop = 0;
+    };
+    encerrarRoteiro(projeto.querySelector(".quadro"));
+    if (!document.startViewTransition || reduzirMovimento.matches) {
+      abrir();
+      return;
+    }
+    // O celular da vitrine cresce até virar a tela da demonstração.
+    const celular = projeto.querySelector(".celular:not(.mapa)");
+    const raiz = document.documentElement;
+    celular.style.viewTransitionName = "tela";
+    raiz.classList.add("saindo-da-vitrine");
+    const passagem = document.startViewTransition(async () => {
+      celular.style.viewTransitionName = "";
+      abrir();
+      imagem.style.viewTransitionName = "tela";
+      await imagem.decode().catch(() => {});
+    });
+    passagem.finished.finally(() => {
+      imagem.style.viewTransitionName = "";
+      raiz.classList.remove("saindo-da-vitrine");
+    });
   });
 }
 

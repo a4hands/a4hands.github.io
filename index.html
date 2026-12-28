@@ -10,7 +10,14 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Gustavo &amp; Gabriele — Produtos digitais a quatro mãos">
   <meta property="og:description" content="Sistemas sob medida para simplificar a rotina de empresas e clientes. Conheça os projetos e converse com a dupla.">
+  <meta property="og:url" content="https://gustavoxavierf2.github.io/gustavo-e-gabriele/">
+  <meta property="og:image" content="https://gustavoxavierf2.github.io/gustavo-e-gabriele/assets/previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ilustração em pixels da dupla com um notebook, diante da serra e da cidade ao nascer do sol.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/marca.png">
+  <script>try { if (localStorage.getItem("tema") === "noite") document.documentElement.dataset.tema = "noite"; } catch {}</script>
   <link rel="stylesheet" href="estilos.css">
   <script src="pagina.js" defer></script>
   <script type="application/ld+json">
@@ -74,6 +81,7 @@
         </button>
       </div>
     </div>
+    <span class="leitura" aria-hidden="true"><span class="van"></span></span>
   </header>
 
   <main id="principal">
@@ -87,17 +95,17 @@
         </div>
       </div>
       <div class="mirante">
-        <div class="panorama">
-          <picture class="paisagem">
-            <source media="(max-width: 760px)" srcset="assets/dia-mobile.png">
-            <img src="assets/dia.png" alt="Ilustração em pixels da dupla com um notebook, vista da serra e uma van cruzando a cidade." width="640" height="432" fetchpriority="high">
-          </picture>
-          <picture class="luar" aria-hidden="true">
-            <source media="(max-width: 760px)" srcset="assets/noite-mobile.png">
-            <img src="assets/noite.png" width="640" height="432" alt="" fetchpriority="low">
-          </picture>
-          <span class="van" aria-hidden="true"></span>
-          <span class="revoada" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="panorama" role="img" aria-label="Ilustração em pixels da dupla com um notebook, vista da serra e uma van cruzando a cidade.">
+          <span class="camada estrelas"></span>
+          <span class="camada nuvens"></span>
+          <span class="astro sol"></span>
+          <span class="astro lua"></span>
+          <span class="camada nevoa"></span>
+          <span class="revoada"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="camada serra"></span>
+          <span class="camada cidade"><i></i><i></i><i></i></span>
+          <span class="van"></span>
+          <span class="camada frente"></span>
         </div>
       </div>
     </section>
@@ -130,7 +138,12 @@
           <a class="projeto" data-produto="viaja" href="assets/viaja-desktop.jpg" aria-labelledby="nome-viaja acao-viaja">
             <div class="quadro viaja">
               <img class="desktop" src="assets/viaja-desktop.jpg" width="1380" height="960" alt="Busca de excursões do Viaja Fácil em uma tela de computador." loading="lazy">
-              <img class="celular" src="assets/busca.jpg" width="405" height="872" alt="A mesma busca no celular." loading="lazy">
+              <span class="celular">
+                <img src="assets/busca.jpg" width="405" height="872" alt="A mesma busca no celular." loading="lazy">
+                <img class="depois" src="assets/viagem.jpg" width="405" height="872" alt="" loading="lazy">
+                <img class="depois" src="assets/reserva.jpg" width="405" height="872" alt="" loading="lazy">
+                <i class="toque"></i>
+              </span>
             </div>
             <div class="nome-produto">
               <h3 id="nome-viaja">Viaja Fácil</h3>
@@ -143,8 +156,15 @@
         <article>
           <a class="projeto" data-produto="vans" href="assets/acompanhar.jpg" aria-labelledby="nome-vans acao-vans">
             <div class="quadro vans">
-              <img class="celular mapa" src="assets/mapa.jpg" width="342" height="776" alt="Rota da van no mapa entre Lucaia e Vitória da Conquista." loading="lazy">
-              <img class="celular viagem" src="assets/acompanhar.jpg" width="342" height="776" alt="Previsão de chegada da van na Praça de Lucaia." loading="lazy">
+              <span class="celular mapa">
+                <img src="assets/mapa-rota.jpg" width="342" height="776" alt="Rota da van no mapa entre Lucaia e Vitória da Conquista." loading="lazy">
+                <img class="marcador" src="assets/van-mapa.png" width="37" height="37" alt="" loading="lazy">
+              </span>
+              <span class="celular viagem">
+                <img class="anterior" src="assets/horarios.jpg" width="305" height="744" alt="" loading="lazy">
+                <img src="assets/acompanhar.jpg" width="342" height="776" alt="Previsão de chegada da van na Praça de Lucaia." loading="lazy">
+                <i class="toque"></i>
+              </span>
             </div>
             <div class="nome-produto">
               <h3 id="nome-vans">Vans de Lucaia</h3>

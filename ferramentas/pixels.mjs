@@ -6,7 +6,7 @@ import {deflateSync, crc32} from 'node:zlib';
 const cores = {
   verde: '238187', folha: '54a18b', mata: '22637b', flor: 'ff642d', miolo: 'ffe297',
   claro: 'fffaf1', cinza: 'b8c5d5', aco: '8ca3c4', tela: '28395d', linha: '7cc4e5',
-  coral: 'f45620', tijolo: 'b84b34', cafe: '6f3946', vapor: '8ca3c4', ave: '6e85af', escuro: '18294a'
+  coral: 'f45620', tijolo: 'b84b34', cafe: '6f3946', vapor: '8ca3c4', ave: '355284', aveNoite: '6e85af', escuro: '18294a'
 };
 const nomes = Object.keys(cores);
 
@@ -62,7 +62,7 @@ desenhar('balao', 66, 18, c => {
     for (let p = 0; p <= q; p++) c(x + 4 + p * 5, 5, 4, 4, 'claro');
   }
 });
-desenhar('ave', 22, 6, c => {
-  c(0, 0, 2, 1, 'ave'); c(2, 1, 2, 1, 'ave'); c(4, 2, 3, 1, 'ave'); c(7, 1, 2, 1, 'ave'); c(9, 0, 2, 1, 'ave');
-  c(15, 2, 3, 1, 'ave'); c(13, 3, 2, 1, 'ave'); c(12, 4, 1, 1, 'ave'); c(18, 3, 2, 1, 'ave'); c(20, 4, 1, 1, 'ave');
+for (const [nome, cor] of [['ave-dia', 'ave'], ['ave-noite', 'aveNoite']]) desenhar(nome, 22, 6, c => {
+  c(0, 0, 2, 1, cor); c(2, 1, 2, 1, cor); c(4, 2, 3, 1, cor); c(7, 1, 2, 1, cor); c(9, 0, 2, 1, cor);
+  c(15, 2, 3, 1, cor); c(13, 3, 2, 1, cor); c(12, 4, 1, 1, cor); c(18, 3, 2, 1, cor); c(20, 4, 1, 1, cor);
 });
