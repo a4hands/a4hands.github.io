@@ -420,31 +420,22 @@ nav a[aria-current]:hover { text-decoration: none; }
   transition: background-color .18s var(--ritmo);
 }
 .lugares li:hover { background-color: var(--fundo); }
-/* Um cartão-postal em pixels por lugar, desenhado em ferramentas/pixels.mjs. */
-.lugares li::before {
-  content: "";
-  width: 144px;
-  aspect-ratio: 72 / 44;
+/* Os logos ficam sempre sobre um cartão branco, porque suas cores não mudam à noite. */
+.lugares img {
+  box-sizing: border-box;
+  width: 160px;
+  height: 88px;
   margin-bottom: 12px;
+  padding: 16px 18px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--linha);
   border-radius: 8px;
-  background: 0 calc(var(--lugar) / 7 * 100%) / 200% 800% no-repeat;
-  background-image: url("assets/lugares-dia.png"), url("assets/lugares-noite.png");
-  transition: background-image .9s ease-in-out .1s;
-  image-rendering: pixelated;
 }
-[data-tema="noite"] .lugares li::before { background-image: url("assets/lugares-noite.png"), url("assets/lugares-noite.png"); }
-.correndo li::before { animation: cartao 2.4s steps(1) calc(var(--lugar) * -.7s) infinite; }
-.pausada .correndo li::before { animation-play-state: paused; }
-@keyframes cartao { 50% { background-position-x: 100%; } }
-.lugares li:nth-child(1) { --lugar: 0; }
-.lugares li:nth-child(2) { --lugar: 1; }
-.lugares li:nth-child(3) { --lugar: 2; }
-.lugares li:nth-child(4) { --lugar: 3; }
-.lugares li:nth-child(5) { --lugar: 4; }
-.lugares li:nth-child(6) { --lugar: 5; }
-.lugares li:nth-child(7) { --lugar: 6; }
-.lugares li:nth-child(8) { --lugar: 7; }
-.lugares strong { font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; }
+.lugares img[src*="/bv"] { padding-block: 22px; }
+.lugares img[src*="/prefeitura"] { padding-block: 8px; }
+.lugares img[src*="/btech"] { padding: 0; background: #000; }
+.lugares strong { font-size: 1.25rem; line-height: 1.2; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; }
 .lugares span { font-size: .875rem; color: var(--suave); }
 .correndo { display: flex; width: max-content; animation: faixa 48s linear infinite; }
 .correndo .lugares { display: flex; }
@@ -902,7 +893,7 @@ dialog[open] { animation: entrada .24s var(--ritmo); }
   .topo-faixa { min-height: 60px; }
   .lugares { grid-template-columns: 1fr 1fr; }
   .lugares li { padding: 16px; }
-  .lugares strong { font-size: 1.25rem; white-space: normal; }
+  .lugares strong { font-size: 1.125rem; white-space: normal; }
   .correndo li { width: 256px; }
   .correndo strong { white-space: nowrap; }
   .estrada { max-width: none; margin-top: 24px; }
