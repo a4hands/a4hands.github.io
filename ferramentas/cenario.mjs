@@ -617,15 +617,6 @@ function crown(offset){
 }
 landscape(false);landscape(true);
 mobile(false);mobile(true);
-function mark(){
-  reset(22,16);
-  for(let y=0;y<6;y++){
-    box(10-2*y,2+2*y,5,2,'coat');
-    box(17-2*y,2+2*y,5,2,'coat');
-  }
-  save(output+'marca.png',6);
-}
-mark();
 veiculo(false);veiculo(true);
 
 // Faixa do bilhete. A mesma estrada chega ao litoral.
