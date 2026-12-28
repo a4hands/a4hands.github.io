@@ -202,7 +202,7 @@ prepararEstrada();
 function prepararEntradas() {
   if (reduzirMovimento.matches || !window.IntersectionObserver) return;
   const grupos = [
-    ".topo-faixa, .secao h2, .titulo-local p, .processo > div > p, .centro > *",
+    ".secao h2, .titulo-local p, .processo > div > p, .centro > *",
     ".vitrine article", ".perfil > figure, .perfil > div", ".trajetoria li", "details"
   ];
   const alvos = [...document.querySelectorAll(".estrada, .convite, .letreiro")];
@@ -219,16 +219,19 @@ function prepararEntradas() {
   });
   document.querySelectorAll(".letreiro b").forEach((letra, i) => letra.style.setProperty("--espera", i * 40 + "ms"));
 
-  const observador = new IntersectionObserver(entradas => {
-    for (const {target, isIntersecting, boundingClientRect} of entradas) {
-      // O que já ficou para trás em um salto por link também aparece.
-      if (!isIntersecting && boundingClientRect.top > 0) continue;
+  const aoEntrar = (entradas, observador) => {
+    for (const {target, isIntersecting} of entradas) {
+      if (!isIntersecting) continue;
       target.classList.add("visto");
       observador.unobserve(target);
     }
-  }, { rootMargin: "0px 0px -10% 0px", threshold: .1 });
+  };
+  // A margem de cima inclui o que ficou para trás em um salto por link.
+  const observador = new IntersectionObserver(aoEntrar, { rootMargin: "99999px 0px -10% 0px", threshold: .1 });
+  // O letreiro encosta no fim da página, onde a margem acima nunca seria vencida.
+  const observadorFinal = new IntersectionObserver(aoEntrar, { threshold: .2 });
   document.documentElement.classList.add("animado");
-  alvos.forEach(alvo => observador.observe(alvo));
+  alvos.forEach(alvo => (alvo.matches(".letreiro") ? observadorFinal : observador).observe(alvo));
 }
 prepararEntradas();
 
