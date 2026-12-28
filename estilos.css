@@ -413,15 +413,37 @@ nav a[aria-current]:hover { text-decoration: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 4px;
   text-align: center;
-  min-height: 148px;
   padding: 24px;
   box-shadow: 1px 1px 0 var(--linha);
   transition: background-color .18s var(--ritmo);
 }
 .lugares li:hover { background-color: var(--fundo); }
+/* Um cartão-postal em pixels por lugar, desenhado em ferramentas/pixels.mjs. */
+.lugares li::before {
+  content: "";
+  width: 144px;
+  aspect-ratio: 72 / 44;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: 0 calc(var(--lugar) / 7 * 100%) / 200% 800% no-repeat;
+  background-image: url("assets/lugares-dia.png"), url("assets/lugares-noite.png");
+  transition: background-image .9s ease-in-out .1s;
+  image-rendering: pixelated;
+}
+[data-tema="noite"] .lugares li::before { background-image: url("assets/lugares-noite.png"), url("assets/lugares-noite.png"); }
+.correndo li::before { animation: cartao 2.4s steps(1) calc(var(--lugar) * -.7s) infinite; }
+.pausada .correndo li::before { animation-play-state: paused; }
+@keyframes cartao { 50% { background-position-x: 100%; } }
+.lugares li:nth-child(1) { --lugar: 0; }
+.lugares li:nth-child(2) { --lugar: 1; }
+.lugares li:nth-child(3) { --lugar: 2; }
+.lugares li:nth-child(4) { --lugar: 3; }
+.lugares li:nth-child(5) { --lugar: 4; }
+.lugares li:nth-child(6) { --lugar: 5; }
+.lugares li:nth-child(7) { --lugar: 6; }
+.lugares li:nth-child(8) { --lugar: 7; }
 .lugares strong { font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; }
 .lugares span { font-size: .875rem; color: var(--suave); }
 .correndo { display: flex; width: max-content; animation: faixa 48s linear infinite; }
@@ -879,9 +901,10 @@ dialog[open] { animation: entrada .24s var(--ritmo); }
 @media (max-width: 760px) {
   .topo-faixa { min-height: 60px; }
   .lugares { grid-template-columns: 1fr 1fr; }
-  .lugares li { min-height: 116px; padding: 16px; }
+  .lugares li { padding: 16px; }
   .lugares strong { font-size: 1.25rem; white-space: normal; }
-  .correndo li { width: 244px; }
+  .correndo li { width: 256px; }
+  .correndo strong { white-space: nowrap; }
   .estrada { max-width: none; margin-top: 24px; }
   .convite { padding-top: 64px; }
   .convite p { font-size: 1.0625rem; margin-block: 20px 24px; }
