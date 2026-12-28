@@ -4,13 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gustavo Xavier &amp; Gabriele Medrado | Produtos digitais sob medida</title>
-  <meta name="description" content="Gustavo Xavier e Gabriele Medrado desenvolvem sistemas sob medida em Vitória da Conquista, Bahia. Conheça os produtos e simule pedidos, agendamentos e vendas.">
+  <meta name="description" content="Gustavo Xavier e Gabriele Medrado desenvolvem sistemas sob medida em Vitória da Conquista, Bahia. Conheça os produtos, a trajetória da dupla e o jeito de trabalhar.">
   <meta name="theme-color" content="#fffaf1">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Gustavo &amp; Gabriele — Produtos digitais a quatro mãos">
   <meta property="og:description" content="Sistemas sob medida para simplificar a rotina de empresas e clientes. Conheça os projetos e converse com a dupla.">
+  <meta property="og:url" content="https://gustavoxavierf2.github.io/gustavo-e-gabriele/">
+  <meta property="og:image" content="https://gustavoxavierf2.github.io/gustavo-e-gabriele/assets/previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ilustração em pixels da dupla com um notebook, diante da serra e da cidade ao nascer do sol.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/marca.png">
+  <script>try { if (localStorage.getItem("tema") === "noite") document.documentElement.dataset.tema = "noite"; } catch {}</script>
   <link rel="stylesheet" href="estilos.css">
   <script src="pagina.js" defer></script>
   <script type="application/ld+json">
@@ -47,8 +54,8 @@
     <symbol id="ampliar" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/></symbol>
     <symbol id="reduzir" viewBox="0 0 24 24"><path d="M20 10h-6V4m0 6 7-7M4 14h6v6m0-6-7 7"/></symbol>
     <symbol id="lugar" viewBox="0 0 24 24"><path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-    <symbol id="voltar" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7"/></symbol>
-    <symbol id="certo" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="pausar" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="seguir" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z"/></symbol>
   </svg>
 
   <header class="cabecalho">
@@ -59,7 +66,6 @@
       </a>
       <nav id="navegacao" aria-label="Principal">
         <a href="#produtos">Produtos</a>
-        <a href="#solucoes">Soluções</a>
         <a href="#dupla">Quem somos</a>
         <a href="#metodo">Método</a>
         <a href="#duvidas">Dúvidas</a>
@@ -75,12 +81,13 @@
         </button>
       </div>
     </div>
+    <span class="leitura" aria-hidden="true"><span class="van"></span></span>
   </header>
 
   <main id="principal">
     <section class="abertura" aria-labelledby="titulo">
       <div class="limite chamada">
-        <h1 id="titulo">Produtos digitais<br>a quatro mãos</h1>
+        <h1 id="titulo"><span class="linha"><span>Produtos digitais</span></span> <span class="linha"><span>a quatro mãos</span></span></h1>
         <p>Criamos sistemas sob medida para simplificar o trabalho da sua equipe e o dia a dia dos seus clientes.</p>
         <div class="acoes">
           <a href="#produtos" class="botao destaque">Ver produtos <svg class="icone abaixo" aria-hidden="true"><use href="#seta"/></svg></a>
@@ -88,17 +95,39 @@
         </div>
       </div>
       <div class="mirante">
-        <div class="panorama">
-          <picture class="paisagem">
-            <source media="(max-width: 760px)" srcset="assets/dia-mobile.png">
-            <img src="assets/dia.png" alt="Ilustração em pixels da dupla com um notebook, vista da serra e uma van cruzando a cidade." width="640" height="432" fetchpriority="high">
-          </picture>
-          <picture class="luar" aria-hidden="true">
-            <source media="(max-width: 760px)" srcset="assets/noite-mobile.png">
-            <img src="assets/noite.png" width="640" height="432" alt="" fetchpriority="low">
-          </picture>
-          <span class="van" aria-hidden="true"></span>
+        <div class="panorama" role="img" aria-label="Ilustração em pixels da dupla com um notebook, vista da serra e uma van cruzando a cidade.">
+          <span class="camada estrelas"></span>
+          <span class="camada nuvens"></span>
+          <span class="astro sol"></span>
+          <span class="astro lua"></span>
+          <span class="camada nevoa"></span>
+          <span class="revoada"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="camada serra"></span>
+          <span class="camada cidade"><i></i><i></i><i></i></span>
+          <span class="van"></span>
+          <span class="camada frente"></span>
         </div>
+      </div>
+    </section>
+
+    <section class="faixa" aria-labelledby="titulo-faixa">
+      <div class="limite topo-faixa">
+        <h2 id="titulo-faixa">Por onde passamos</h2>
+        <button type="button" class="icone-botao" id="pausar-faixa" aria-label="Pausar movimento" hidden>
+          <svg class="icone" aria-hidden="true"><use href="#pausar"/></svg>
+        </button>
+      </div>
+      <div class="trilho">
+        <ul class="lugares">
+          <li><img src="assets/logos/bv.svg" width="35" height="26" alt=""><strong>Banco BV</strong><span>Gustavo, pela FCamara</span></li>
+          <li><img src="assets/logos/cnpq.webp" width="420" height="129" alt=""><strong>CNPq</strong><span>Gabriele, iniciação científica</span></li>
+          <li><img src="assets/logos/renner.svg" width="168" height="50" alt=""><strong>Lojas Renner</strong><span>Gustavo, pela Soluevo</span></li>
+          <li><img src="assets/logos/irradiar.webp" width="350" height="119" alt=""><strong>Irradiar</strong><span>Gabriele, estágio em energia solar</span></li>
+          <li><img src="assets/logos/pucrs.webp" width="127" height="32" alt=""><strong>PUCRS</strong><span>Gustavo, pela Soluevo</span></li>
+          <li><img src="assets/logos/ifba.webp" width="420" height="113" alt=""><strong>IFBA</strong><span>Formação dos dois</span></li>
+          <li><img src="assets/logos/prefeitura.webp" width="154" height="192" alt=""><strong>Prefeitura de Conquista</strong><span>Gustavo, estágio na Saúde</span></li>
+          <li><img src="assets/logos/btech.webp" width="200" height="200" alt=""><strong>BTech Jr</strong><span>Gustavo, arquiteto voluntário</span></li>
+        </ul>
       </div>
     </section>
 
@@ -109,7 +138,12 @@
           <a class="projeto" data-produto="viaja" href="assets/viaja-desktop.jpg" aria-labelledby="nome-viaja acao-viaja">
             <div class="quadro viaja">
               <img class="desktop" src="assets/viaja-desktop.jpg" width="1380" height="960" alt="Busca de excursões do Viaja Fácil em uma tela de computador." loading="lazy">
-              <img class="celular" src="assets/busca.jpg" width="405" height="872" alt="A mesma busca no celular." loading="lazy">
+              <span class="celular">
+                <img src="assets/busca.jpg" width="405" height="872" alt="A mesma busca no celular." loading="lazy">
+                <img class="depois" src="assets/viagem.jpg" width="405" height="872" alt="" loading="lazy">
+                <img class="depois" src="assets/reserva.jpg" width="405" height="872" alt="" loading="lazy">
+                <i class="toque"></i>
+              </span>
             </div>
             <div class="nome-produto">
               <h3 id="nome-viaja">Viaja Fácil</h3>
@@ -122,8 +156,15 @@
         <article>
           <a class="projeto" data-produto="vans" href="assets/acompanhar.jpg" aria-labelledby="nome-vans acao-vans">
             <div class="quadro vans">
-              <img class="celular mapa" src="assets/mapa.jpg" width="342" height="776" alt="Rota da van no mapa entre Lucaia e Vitória da Conquista." loading="lazy">
-              <img class="celular viagem" src="assets/acompanhar.jpg" width="342" height="776" alt="Previsão de chegada da van na Praça de Lucaia." loading="lazy">
+              <span class="celular mapa">
+                <img src="assets/mapa-rota.jpg" width="342" height="776" alt="Rota da van no mapa entre Lucaia e Vitória da Conquista." loading="lazy">
+                <img class="marcador" src="assets/van-mapa.png" width="37" height="37" alt="" loading="lazy">
+              </span>
+              <span class="celular viagem">
+                <img class="anterior" src="assets/horarios.jpg" width="305" height="744" alt="" loading="lazy">
+                <img src="assets/acompanhar.jpg" width="342" height="776" alt="Previsão de chegada da van na Praça de Lucaia." loading="lazy">
+                <i class="toque"></i>
+              </span>
             </div>
             <div class="nome-produto">
               <h3 id="nome-vans">Vans de Lucaia</h3>
@@ -133,93 +174,6 @@
             <span class="link" id="acao-vans">Explorar protótipo <svg class="icone" aria-hidden="true"><use href="#diagonal"/></svg></span>
           </a>
         </article>
-      </div>
-    </section>
-
-    <section class="limite secao solucoes" id="solucoes" aria-labelledby="titulo-solucoes">
-      <div class="situacoes">
-        <h2 id="titulo-solucoes">E no seu negócio?</h2>
-        <div class="escolhas" role="group" aria-label="Escolha uma rotina para simular" hidden>
-          <button type="button" aria-pressed="true" aria-controls="caso-pedidos exemplo-pedidos">Pedidos</button>
-          <button type="button" aria-pressed="false" aria-controls="caso-agenda exemplo-agenda">Agenda</button>
-          <button type="button" aria-pressed="false" aria-controls="caso-estoque exemplo-estoque">Estoque</button>
-        </div>
-        <div class="relatos" aria-live="polite" aria-atomic="true">
-          <div id="caso-pedidos">
-            <h3>O bolo já está pronto?</h3>
-            <p>Em uma confeitaria, os pedidos chegam por mensagem e a cozinha trabalha com uma lista à parte. Com uma tela em comum, quem atende o telefone sabe na hora se o cliente já pode buscar a encomenda.</p>
-          </div>
-          <div id="caso-agenda">
-            <h3>A que horas posso levar a bicicleta?</h3>
-            <p>O mecânico está com as mãos ocupadas. O cliente escolhe um horário livre pelo celular e a revisão aparece na agenda da oficina, mesmo com a loja fechada.</p>
-          </div>
-          <div id="caso-estoque">
-            <h3>Ainda tem essa camiseta no M?</h3>
-            <p>Uma loja vende no balcão e pela internet. A cada venda, o sistema atualiza a quantidade disponível por cor e tamanho. A equipe sabe o que ainda pode oferecer sem ir ao depósito.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="amostras" hidden>
-        <div class="amostra" id="exemplo-pedidos" role="group" aria-labelledby="produto-pedido">
-          <div class="item">
-            <div>
-              <p>Simulação de pedido</p>
-              <h3 id="produto-pedido">Bolo de morango</h3>
-              <p>Retirada hoje às 16h</p>
-            </div>
-            <img src="assets/bolo.png" width="96" height="80" alt="" loading="lazy">
-          </div>
-          <ol class="andamento" aria-label="Etapas do pedido">
-            <li>Recebido</li>
-            <li aria-current="step">Em preparo</li>
-            <li>Pronto</li>
-          </ol>
-          <div class="acao-exemplo">
-            <button type="button" class="botao" id="pronto"><span>Marcar como pronto</span><svg class="icone" aria-hidden="true"><use href="#certo"/></svg></button>
-            <p role="status" id="situacao-pedido">O pedido está em preparo</p>
-          </div>
-        </div>
-
-        <div class="amostra" id="exemplo-agenda" role="group" aria-labelledby="produto-agenda">
-          <div class="item">
-            <div>
-              <p>Simulação de agenda</p>
-              <h3 id="produto-agenda">Revisão de bicicleta</h3>
-              <p>Horários para amanhã</p>
-            </div>
-            <img src="assets/bicicleta.png" width="96" height="80" alt="" loading="lazy">
-          </div>
-          <div class="horarios" role="group" aria-label="Escolha um horário para a revisão">
-            <button type="button" aria-pressed="false">9h</button>
-            <button type="button" aria-pressed="false">11h</button>
-            <button type="button" aria-pressed="false">14h</button>
-            <button type="button" aria-pressed="false">16h</button>
-          </div>
-          <div class="acao-exemplo">
-            <p role="status" id="situacao-agenda">Escolha um horário para agendar</p>
-            <button type="button" id="desmarcar" class="link" hidden>Desmarcar <svg class="icone" aria-hidden="true"><use href="#voltar"/></svg></button>
-          </div>
-        </div>
-
-        <div class="amostra" id="exemplo-estoque" role="group" aria-labelledby="produto-estoque">
-          <div class="item">
-            <div>
-              <p>Simulação de estoque</p>
-              <h3 id="produto-estoque">Camiseta azul</h3>
-              <p>Tamanho M</p>
-            </div>
-            <img src="assets/camiseta.png" width="96" height="80" alt="" loading="lazy">
-          </div>
-          <div class="quantidade">
-            <p role="status" id="situacao-estoque">4 em estoque</p>
-            <div class="unidades" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-          </div>
-          <div class="acao-exemplo">
-            <button type="button" class="botao" id="vender">Registrar venda</button>
-            <button type="button" class="link" id="repor" aria-label="Repor estoque" hidden>Repor <svg class="icone" aria-hidden="true"><use href="#voltar"/></svg></button>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -236,9 +190,15 @@
             </figure>
             <div>
               <h3>Gustavo Xavier Farias</h3>
-              <p>Atuo como desenvolvedor no Banco Votorantim, na tribo de Prevenção a Crimes Financeiros. Hoje trabalho em um projeto de privacidade de dados. Tenho experiência na FCamara e sou bacharel em Sistemas de Informação pelo IFBA.</p>
+              <p>Desenvolvo sistemas há mais de três anos e sou bacharel em Sistemas de Informação pelo IFBA. Hoje trabalho em um projeto de privacidade de dados no Banco BV. Também dou minicursos de Git e de como um Pix funciona por dentro.</p>
               <a class="link" href="https://www.linkedin.com/in/gustavoxavierfarias/" target="_blank" rel="noopener noreferrer">LinkedIn de Gustavo <svg class="icone" aria-hidden="true"><use href="#diagonal"/></svg></a>
             </div>
+            <ol class="trajetoria">
+              <li><span>Desde 2026</span><div><strong>Banco BV, pela FCamara</strong><p>Sistemas da área de Prevenção a Crimes Financeiros</p></div></li>
+              <li><span>2024 a 2026</span><div><strong>PUCRS, pela Soluevo</strong><p>Agendamento de bancas de TCC, que antes era feito manualmente</p></div></li>
+              <li><span>2023 a 2024</span><div><strong>Lojas Renner, pela Soluevo</strong><p>Sistemas da loja virtual e envio de informações financeiras</p></div></li>
+              <li><span>2022 a 2024</span><div><strong>Prefeitura de Vitória da Conquista</strong><p>Digitalização de exames nas unidades básicas de saúde</p></div></li>
+            </ol>
           </article>
           <article class="perfil">
             <figure>
@@ -247,9 +207,14 @@
             </figure>
             <div>
               <h3>Gabriele Medrado</h3>
-              <p>Estudo Engenharia Elétrica no IFBA e tenho experiência na Irradiar Soluções Sustentáveis. Minha trajetória também inclui a iniciação científica como bolsista do CNPq.</p>
+              <p>Estudo Engenharia Elétrica no IFBA e pesquiso robótica com bolsa do CNPq. Programo em Python e trabalho com visão computacional, que permite ao computador reconhecer o que aparece em uma imagem.</p>
               <a class="link" href="https://www.linkedin.com/in/gabriele-medrado-0778aa413/" target="_blank" rel="noopener noreferrer">LinkedIn de Gabriele <svg class="icone" aria-hidden="true"><use href="#diagonal"/></svg></a>
             </div>
+            <ol class="trajetoria">
+              <li><span>Desde 2026</span><div><strong>Irradiar Soluções Sustentáveis</strong><p>Estágio com energia solar e monitoramento de usinas</p></div></li>
+              <li><span>Desde 2024</span><div><strong>Iniciação científica, CNPq</strong><p>Pesquisa em automação e robótica. Em 2026, o projeto foi uma cadeira de rodas autônoma com reconhecimento facial</p></div></li>
+              <li><span>2026</span><div><strong>NASA Space Apps</strong><p>Maratona de 48 horas para criar uma solução em equipe</p></div></li>
+            </ol>
           </article>
         </div>
       </div>
@@ -259,54 +224,28 @@
       <div>
         <h2 id="titulo-metodo">Como trabalhamos</h2>
         <p>Para entregar mais rápido, começamos pela tarefa que mais pesa na sua rotina. Você valida as telas e nós testamos cada mudança antes de colocá-la em uso.</p>
+        <div class="estrada" aria-hidden="true">
+          <div class="cena"><span class="van"></span></div>
+          <div class="paradas"><i class="feita"></i><i></i><i></i><i></i></div>
+        </div>
       </div>
       <div class="etapas">
-        <details open>
+        <details name="etapas" open>
           <summary>Entendemos a rotina</summary>
           <p>Ouvimos quem faz o trabalho e acompanhamos uma tarefa do começo ao fim. Numa excursão, por exemplo, olhamos onde a equipe anota as reservas, como confere os pagamentos e o que leva para o embarque.</p>
         </details>
-        <details>
+        <details name="etapas">
           <summary>Desenhamos as telas com você</summary>
           <p>Você experimenta uma primeira versão das telas. Ao tentar reservar para uma família, por exemplo, pode perceber que precisa incluir crianças no mesmo pedido. É mais rápido ajustar o desenho nessa etapa.</p>
         </details>
-        <details>
+        <details name="etapas">
           <summary>Construímos e testamos por etapas</summary>
           <p>Dividimos o projeto em partes que sua equipe consegue experimentar. A cada entrega, conferimos se a tarefa nova funciona e se as anteriores continuam funcionando. Também testamos as exceções, como a disputa pela última vaga.</p>
         </details>
-        <details>
+        <details name="etapas">
           <summary>Acompanhamos o uso</summary>
           <p>Depois da validação, colocamos o sistema no ar. Com o retorno da equipe, identificamos o que corrigir e decidimos juntos quais melhorias vêm primeiro.</p>
         </details>
-      </div>
-    </section>
-
-    <section class="teste" id="teste" aria-labelledby="titulo-teste">
-      <div class="limite secao ensaio">
-        <div class="explicacao">
-          <p class="legenda">Um teste na prática</p>
-          <h2 id="titulo-teste">Duas pessoas, <br>uma só vaga</h2>
-          <p>Ana e Caio veem o mesmo lugar livre e tentam reservar quase ao mesmo tempo. Como evitar que os dois paguem por ele?</p>
-          <p>O sistema precisa conferir a disponibilidade na hora de confirmar cada pedido. A mesma regra vale para o último item da loja ou o último horário da agenda.</p>
-        </div>
-        <div class="bilhete" role="group" aria-label="Simulação da última vaga">
-          <div class="trecho" aria-hidden="true">
-            <span class="van"></span>
-          </div>
-          <div class="bilhete-corpo">
-            <div class="destino">
-              <h3>Excursão a Ilhéus</h3>
-              <span id="vagas">1 vaga livre</span>
-            </div>
-            <dl class="passageiros">
-              <div><dt>Ana</dt><dd>Aguardando</dd></div>
-              <div><dt>Caio</dt><dd>Aguardando</dd></div>
-            </dl>
-          </div>
-          <div class="canhoto">
-            <button type="button" id="reservar" class="botao" hidden><span>Simular reservas</span><svg class="icone" aria-hidden="true"><use href="#seta"/></svg></button>
-            <p id="resultado" role="status">Só o primeiro pedido pode ser confirmado</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -341,20 +280,39 @@
     </section>
   </main>
 
-  <footer id="contato">
-    <div class="limite">
-      <div class="convite">
-        <div>
-          <h2>Vamos conversar?</h2>
-          <p>Conte o que toma tempo no seu negócio e como vocês resolvem isso hoje.</p>
-        </div>
+  <footer>
+    <section class="convite" id="contato" aria-labelledby="titulo-contato">
+      <div class="blocos esquerda" aria-hidden="true">
+        <span class="bloco ambar" style="--c:1;--l:2"></span>
+        <span class="bloco laranja" style="--c:1;--l:1"></span>
+        <span class="bloco coral" style="--c:2;--l:1"></span>
+        <span class="bloco azul meio" style="--c:3;--l:1"></span>
+        <img class="enfeite" src="assets/mandacaru.png" width="20" height="26" alt="" style="--c:1;--l:3">
+        <img class="enfeite rodando" src="assets/van.png" width="36" height="18" alt="" style="--c:2;--l:2">
+      </div>
+      <div class="limite centro">
+        <h2 id="titulo-contato"><span>Vamos <i class="balao" aria-hidden="true"></i></span> <span>conversar?</span></h2>
+        <p>Conte o que toma tempo no seu negócio e como vocês resolvem isso hoje.</p>
         <a class="botao destaque" href="https://wa.me/5577988180366?text=Ol%C3%A1%2C%20Gustavo%20e%20Gabriele.%20Quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp <svg class="icone" aria-hidden="true"><use href="#diagonal"/></svg></a>
       </div>
-      <div class="rodape">
-        <a class="assinatura" href="#inicio"><img src="assets/marca.png" width="40" height="28" alt="">Gustavo &amp; Gabriele</a>
+      <div class="blocos direita" aria-hidden="true">
+        <span class="bloco laranja" style="--c:1;--l:1"></span>
+        <span class="bloco ambar" style="--c:1;--l:2"></span>
+        <span class="bloco coral losango" style="--c:1;--l:3"></span>
+        <span class="bloco azul" style="--c:2;--l:1"></span>
+        <img class="enfeite" src="assets/notebook.png" width="24" height="17" alt="" style="--c:2;--l:2">
+        <img class="enfeite" src="assets/cafe.png" width="16" height="17" alt="" style="--c:3;--l:1">
+      </div>
+    </section>
+    <div class="limite rodape">
+      <p>© 2026 Gustavo Xavier e Gabriele Medrado</p>
+      <div>
+        <a class="link" href="https://www.linkedin.com/in/gustavoxavierfarias/" target="_blank" rel="noopener noreferrer">LinkedIn de Gustavo</a>
+        <a class="link" href="https://www.linkedin.com/in/gabriele-medrado-0778aa413/" target="_blank" rel="noopener noreferrer">LinkedIn de Gabriele</a>
         <a class="link" href="#inicio">Voltar ao topo <svg class="icone acima" aria-hidden="true"><use href="#seta"/></svg></a>
       </div>
     </div>
+    <div class="limite"><p class="letreiro" aria-hidden="true"><b>A</b> <b>Q</b><b>U</b><b>A</b><b>T</b><b>R</b><b>O</b> <b>M</b><b>Ã</b><b>O</b><b>S</b></p></div>
   </footer>
 
   <dialog id="demonstracao" aria-labelledby="titulo-demo" aria-describedby="contexto-demo">

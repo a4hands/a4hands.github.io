@@ -93,13 +93,14 @@ function aplicarTema(noturno) {
   }
 }
 
-try {
-  if (localStorage.getItem("tema") === "noite") aplicarTema(true);
-} catch {
-  // O site também pode ser aberto diretamente em disco, com armazenamento bloqueado.
-}
+// O tema salvo já foi aplicado no início da página, antes do primeiro desenho.
+if (document.documentElement.dataset.tema === "noite") aplicarTema(true);
 botaoTema.hidden = false;
+let trocaDeTema;
 botaoTema.addEventListener("click", () => {
+  document.documentElement.classList.add("trocando-tema");
+  clearTimeout(trocaDeTema);
+  trocaDeTema = setTimeout(() => document.documentElement.classList.remove("trocando-tema"), 1100);
   aplicarTema(document.documentElement.dataset.tema !== "noite");
   revelar(botaoTema.querySelector("svg"), 0, 3);
   try {
@@ -107,6 +108,11 @@ botaoTema.addEventListener("click", () => {
   } catch {
     // A escolha vale apenas para a página aberta.
   }
+});
+
+// O sol e a lua da ilustração também trocam o tema. É um atalho do botão do cabeçalho.
+document.querySelector(".panorama").addEventListener("click", evento => {
+  if (evento.target.matches(".astro")) botaoTema.click();
 });
 
 function abrirMenu(aberto) {
@@ -138,7 +144,6 @@ for (const nome of ["pointerdown", "focusin"]) {
 }
 modoCompacto.addEventListener("change", () => abrirMenu(false));
 
-// A simulação da vaga continua a seção sobre o método de trabalho.
 const atalhos = [...navegacao.querySelectorAll("a")].map(link => ({
   link, destino: document.querySelector(link.hash)
 }));
@@ -162,122 +167,174 @@ window.addEventListener("scroll", agendarIndicacao, { passive: true });
 window.addEventListener("resize", agendarIndicacao);
 window.addEventListener("load", agendarIndicacao);
 
-// As ilustrações de rotina são locais. Nenhum clique gera um pedido real.
-function prepararExemplos() {
-  const opcoes = document.querySelector(".escolhas");
-  const botoes = opcoes.querySelectorAll("button");
-  function escolher(botao, animar) {
-    botoes.forEach(item => {
-      const selecionado = item === botao;
-      item.setAttribute("aria-pressed", String(selecionado));
-      item.getAttribute("aria-controls").split(" ").forEach(id => {
-        const alvo = document.getElementById(id);
-        alvo.toggleAttribute("inert", !selecionado);
-        if (selecionado && animar) revelar(alvo);
-      });
+// A lista é copiada para o movimento não ter fim visível. A cópia fica fora da
+// leitura de tela, e o botão pausa a faixa para quem prefere ler com calma.
+function prepararFaixa() {
+  const faixa = document.querySelector(".faixa");
+  const trilho = faixa.querySelector(".trilho");
+  const pausar = faixa.querySelector("#pausar-faixa");
+  const copia = trilho.firstElementChild.cloneNode(true);
+  copia.setAttribute("aria-hidden", "true");
+  function ajustar() {
+    const parada = reduzirMovimento.matches;
+    trilho.classList.toggle("correndo", !parada);
+    pausar.hidden = parada;
+    if (parada) copia.remove(); else trilho.append(copia);
+  }
+  pausar.addEventListener("click", () => {
+    const pausada = faixa.classList.toggle("pausada");
+    definirIcone(pausar, pausada ? "seguir" : "pausar", pausada ? "Retomar movimento" : "Pausar movimento");
+  });
+  reduzirMovimento.addEventListener("change", ajustar);
+  ajustar();
+}
+prepararFaixa();
+
+// Cada etapa aberta leva a van até o ponto correspondente.
+function prepararEstrada() {
+  const estrada = document.querySelector(".estrada");
+  const pontos = estrada.querySelectorAll(".paradas i");
+  document.querySelectorAll(".etapas details").forEach((etapa, posicao) => {
+    etapa.addEventListener("toggle", () => {
+      if (!etapa.open) return;
+      estrada.style.setProperty("--parada", posicao + 1);
+      pontos.forEach((ponto, i) => ponto.classList.toggle("feita", i <= posicao));
     });
-  }
-  for (const botao of botoes) {
-    botao.addEventListener("click", () => {
-      if (botao.getAttribute("aria-pressed") !== "true") escolher(botao, true);
-    });
-  }
-  escolher(botoes[0], false);
-  opcoes.hidden = false;
-  document.querySelector(".amostras").hidden = false;
-
-  const etapas = document.querySelectorAll(".andamento li");
-  const pronto = document.querySelector("#pronto");
-  const pedido = document.querySelector("#situacao-pedido");
-  pronto.addEventListener("click", () => {
-    const terminou = etapas[1].hasAttribute("aria-current");
-    etapas[terminou ? 1 : 2].removeAttribute("aria-current");
-    etapas[terminou ? 2 : 1].setAttribute("aria-current", "step");
-    pronto.querySelector("span").textContent = terminou ? "Refazer exemplo" : "Marcar como pronto";
-    pronto.querySelector("use").setAttribute("href", terminou ? "#voltar" : "#certo");
-    pedido.textContent = terminou ? "Já pode retirar o bolo" : "O pedido está em preparo";
-    revelar(pedido);
-  });
-
-  const horarios = document.querySelectorAll(".horarios button");
-  const agendamento = document.querySelector("#situacao-agenda");
-  const desmarcar = document.querySelector("#desmarcar");
-  function marcar(horario) {
-    horarios.forEach(item => item.setAttribute("aria-pressed", String(item === horario)));
-    agendamento.textContent = horario ? "Revisão marcada para amanhã às " + horario.textContent :
-      "Escolha um horário para agendar";
-    revelar(agendamento);
-    desmarcar.hidden = !horario;
-  }
-  for (const horario of horarios) {
-    horario.addEventListener("click", () => marcar(horario));
-  }
-  desmarcar.addEventListener("click", () => {
-    document.querySelector('.horarios [aria-pressed="true"]').focus({preventScroll: true});
-    marcar(null);
-  });
-
-  const unidades = document.querySelectorAll(".unidades span");
-  const estoque = document.querySelector("#situacao-estoque");
-  const vender = document.querySelector("#vender");
-  const repor = document.querySelector("#repor");
-  let saldo = unidades.length;
-  function definirSaldo(valor) {
-    saldo = valor;
-    unidades.forEach((item, indice) => item.classList.toggle("vendida", indice >= saldo));
-    estoque.textContent = saldo ? saldo + " em estoque" : "Esgotado";
-    revelar(estoque);
-    vender.setAttribute("aria-disabled", String(!saldo));
-    repor.hidden = saldo === unidades.length;
-  }
-  vender.addEventListener("click", () => {
-    if (saldo > 0) definirSaldo(saldo - 1);
-  });
-  repor.addEventListener("click", () => {
-    definirSaldo(unidades.length);
-    vender.focus({preventScroll: true});
   });
 }
-prepararExemplos();
+prepararEstrada();
 
-// Modelo didático da última vaga. O saldo da excursão é comum aos dois pedidos.
-// Inverter a ordem permite comparar o resultado sem usar dados de passageiros.
-function prepararBilhete() {
-  const bilhete = document.querySelector(".bilhete");
-  const reservar = document.querySelector("#reservar");
-  const vagas = document.querySelector("#vagas");
-  const resultado = document.querySelector("#resultado");
-  const fila = [...bilhete.querySelectorAll(".passageiros div")].map(linha => ({
-    nome: linha.querySelector("dt").textContent, estado: linha.querySelector("dd")
-  }));
-  reservar.hidden = false;
-  reservar.addEventListener("click", () => {
-    let disponiveis = 1;
-    for (const [posicao, pessoa] of fila.entries()) {
-      const confirmou = disponiveis > 0;
-      if (confirmou) disponiveis--;
-      pessoa.estado.textContent = confirmou ? "Reserva confirmada" : "Sem vaga";
-      pessoa.estado.classList.toggle("confirmada", confirmou);
-      revelar(pessoa.estado, 0, 6, posicao * 180);
+// Entradas durante a rolagem. Cada elemento aparece uma vez e permanece.
+function prepararEntradas() {
+  if (reduzirMovimento.matches || !window.IntersectionObserver) return;
+  const grupos = [
+    ".secao h2, .titulo-local p, .processo > div > p, .centro > *",
+    ".vitrine article", ".perfil > figure", ".perfil > div > *", ".trajetoria li", "details"
+  ];
+  const alvos = [...document.querySelectorAll(".estrada, .convite, .letreiro")];
+  for (const seletor of grupos) {
+    for (const elemento of document.querySelectorAll(seletor)) {
+      const irmaos = [...elemento.parentElement.children].filter(item => item.matches(seletor));
+      elemento.style.setProperty("--espera", Math.min(irmaos.indexOf(elemento), 5) * 70 + "ms");
+      elemento.classList.add("surge");
+      alvos.push(elemento);
     }
-    vagas.textContent = disponiveis ? "1 vaga livre" : "Lotado";
-    resultado.textContent = fila[0].nome + " pediu primeiro. " + fila[1].nome + " recebeu o aviso antes de pagar.";
-    reservar.querySelector("span").textContent = "Inverter a ordem";
-    reservar.querySelector("use").setAttribute("href", "#voltar");
-    revelar(vagas);
-    revelar(resultado, 0, 4, 240);
-    if (bilhete.classList.contains("concluido") && !reduzirMovimento.matches) {
-      const van = bilhete.querySelector(".van");
-      van.getAnimations?.().forEach(animacao => {
-        animacao.currentTime = 0;
-        animacao.play();
-      });
+  }
+  document.querySelectorAll(".blocos").forEach(grupo => {
+    [...grupo.children].forEach((peca, i) => peca.style.setProperty("--espera", i * 80 + "ms"));
+  });
+  document.querySelectorAll(".letreiro b").forEach((letra, i) => letra.style.setProperty("--espera", i * 40 + "ms"));
+
+  const aoEntrar = (entradas, observador) => {
+    for (const {target, isIntersecting} of entradas) {
+      if (!isIntersecting) continue;
+      target.classList.add("visto");
+      observador.unobserve(target);
     }
-    bilhete.classList.add("concluido");
-    fila.reverse();
+  };
+  // A margem de cima inclui o que ficou para trás em um salto por link.
+  const observador = new IntersectionObserver(aoEntrar, { rootMargin: "99999px 0px -4% 0px", threshold: .1 });
+  // O letreiro encosta no fim da página, onde a margem acima nunca seria vencida.
+  const observadorFinal = new IntersectionObserver(aoEntrar, { threshold: .2 });
+  document.documentElement.classList.add("animado");
+  alvos.forEach(alvo => (alvo.matches(".letreiro") ? observadorFinal : observador).observe(alvo));
+}
+prepararEntradas();
+
+// Na vitrine, cada produto percorre uma tarefa curta, como se alguém o usasse.
+// A demonstração roda uma vez quando aparece e de novo ao passar o mouse.
+function animarPassos(elemento, total, passos) {
+  return elemento.animate(passos.map(([tempo, estado]) => ({
+    ...estado, offset: tempo / total, easing: ritmo
+  })), { duration: total, fill: "both" });
+}
+const lado = (x, y = 0) => ({ transform: "translate(" + x + "%, " + y + "%)" });
+function tocar(x, y, inicio) {
+  const em = escala => "translate(" + x + "%, " + y + "%) scale(" + escala + ")";
+  return [
+    [inicio, { opacity: 0, transform: em(1.5) }],
+    [inicio + 260, { opacity: 1, transform: em(1) }],
+    [inicio + 400, { opacity: 1, transform: em(.72) }],
+    [inicio + 560, { opacity: 0, transform: em(1.1) }]
+  ];
+}
+const roteiros = {
+  viaja(quadro) {
+    const [busca, viagem, reserva] = quadro.querySelectorAll(".celular img");
+    const t = 4900;
+    return [
+      animarPassos(busca, t, [[0, lado(0)], [1150, lado(0)], [1600, lado(-28)], [3700, lado(-28)], [3701, lado(0)], [t, lado(0)]]),
+      animarPassos(viagem, t, [
+        [0, lado(101)], [1150, lado(101)], [1600, lado(0)], [1900, lado(0)], [2350, lado(0, -18)],
+        [3050, lado(0, -18)], [3500, lado(-28, -18)], [3700, lado(-28, -18)], [3701, lado(101)], [t, lado(101)]
+      ]),
+      animarPassos(reserva, t, [
+        [0, { ...lado(101), opacity: 1 }], [3050, { ...lado(101), opacity: 1 }], [3500, { ...lado(0), opacity: 1 }],
+        [4450, { ...lado(0), opacity: 1 }], [t, { ...lado(0), opacity: 0 }]
+      ]),
+      animarPassos(quadro.querySelector(".toque"), t, [
+        [0, { opacity: 0, transform: "translate(50%, 66%)" }], ...tocar(50, 66, 650),
+        ...tocar(50, 69.5, 2500), [t, { opacity: 0, transform: "translate(50%, 69.5%)" }]
+      ])
+    ];
+  },
+  vans(quadro) {
+    const acompanhar = quadro.querySelector(".anterior + img");
+    const t = 4700;
+    return [
+      animarPassos(acompanhar, t, [[0, lado(0)], [320, lado(101)], [1350, lado(101)], [1800, lado(0)], [t, lado(0)]]),
+      animarPassos(quadro.querySelector(".toque"), t, [
+        [0, { opacity: 0, transform: "translate(50%, 61%)" }], ...tocar(50, 61, 850),
+        [t, { opacity: 0, transform: "translate(50%, 61%)" }]
+      ]),
+      quadro.querySelector(".marcador").animate([
+        { ...lado(-108, 180), offset: 0 }, { ...lado(-108, 180), offset: .4 },
+        { ...lado(-72, 102), offset: .62 }, { ...lado(-44, 55), offset: .78 }, { ...lado(0), offset: 1 }
+      ], { duration: t, fill: "both" })
+    ];
+  }
+};
+const emCena = new Map();
+function encerrarRoteiro(quadro) {
+  emCena.get(quadro)?.forEach(animacao => animacao.cancel());
+  emCena.delete(quadro);
+}
+async function encenar(quadro, nome) {
+  if (emCena.has(quadro) || reduzirMovimento.matches || document.querySelector("dialog[open]")) return;
+  emCena.set(quadro, []);
+  const telas = [...quadro.querySelectorAll(".celular img")];
+  telas.forEach(tela => { tela.loading = "eager"; });
+  try {
+    await Promise.all(telas.map(tela => tela.decode()));
+  } catch {
+    emCena.delete(quadro);
+    return;
+  }
+  if (!emCena.has(quadro)) return;
+  const animacoes = roteiros[nome](quadro);
+  emCena.set(quadro, animacoes);
+  await Promise.all(animacoes.map(animacao => animacao.finished))
+    .then(() => encerrarRoteiro(quadro), () => {});
+}
+// Quando os dois produtos aparecem juntos, um espera o outro terminar.
+let vezNaVitrine = Promise.resolve();
+for (const projeto of document.querySelectorAll("[data-produto]")) {
+  const quadro = projeto.querySelector(".quadro");
+  const iniciar = () => encenar(quadro, projeto.dataset.produto);
+  if (window.IntersectionObserver) {
+    const vigia = new IntersectionObserver(([entrada]) => {
+      if (!entrada.isIntersecting) return;
+      vigia.disconnect();
+      vezNaVitrine = vezNaVitrine
+        .then(() => new Promise(liberar => setTimeout(liberar, 700)))
+        .then(iniciar);
+    }, { threshold: .6 });
+    vigia.observe(quadro);
+  }
+  projeto.addEventListener("pointerenter", evento => {
+    if (evento.pointerType === "mouse") iniciar();
   });
 }
-prepararBilhete();
 
 const demo = document.querySelector("#demonstracao");
 const imagem = demo.querySelector("#tela");
@@ -324,10 +381,32 @@ for (const projeto of document.querySelectorAll("[data-produto]")) {
     produto = produtos[projeto.dataset.produto];
     demo.querySelector("#titulo-demo").textContent = produto.nome;
     demo.querySelector("#contexto-demo").textContent = produto.contexto;
-    mostrarTela(0);
-    ampliarTela(window.matchMedia("(max-width: 760px)").matches);
-    demo.showModal();
-    demo.scrollTop = 0;
+    const abrir = () => {
+      mostrarTela(0);
+      ampliarTela(window.matchMedia("(max-width: 760px)").matches);
+      demo.showModal();
+      demo.scrollTop = 0;
+    };
+    encerrarRoteiro(projeto.querySelector(".quadro"));
+    if (!document.startViewTransition || reduzirMovimento.matches) {
+      abrir();
+      return;
+    }
+    // O celular da vitrine cresce até virar a tela da demonstração.
+    const celular = projeto.querySelector(".celular:not(.mapa)");
+    const raiz = document.documentElement;
+    celular.style.viewTransitionName = "tela";
+    raiz.classList.add("saindo-da-vitrine");
+    const passagem = document.startViewTransition(async () => {
+      celular.style.viewTransitionName = "";
+      abrir();
+      imagem.style.viewTransitionName = "tela";
+      await imagem.decode().catch(() => {});
+    });
+    passagem.finished.finally(() => {
+      imagem.style.viewTransitionName = "";
+      raiz.classList.remove("saindo-da-vitrine");
+    });
   });
 }
 
