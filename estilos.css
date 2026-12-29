@@ -235,24 +235,14 @@ nav a[aria-current]:hover { text-decoration: none; }
 /* A folha da noite aparece sobre a do dia, que tem o mesmo contorno. */
 .camada::after { opacity: 0; transition: opacity .9s ease-in-out .15s; }
 [data-tema="noite"] .camada::after { opacity: 1; }
-.nuvens::before { background-image: url("assets/cena/nuvens-dia.png"); }
-.nuvens::after { background-image: url("assets/cena/nuvens-noite.png"); }
-.nuvens::before, .nevoa::before { transition: opacity .9s ease-in-out .15s; }
-[data-tema="noite"] :is(.nuvens, .nevoa)::before { opacity: 0; }
-.nevoa::before { background-image: url("assets/cena/nevoa-dia.png"); }
-.nevoa::after { background-image: url("assets/cena/nevoa-noite.png"); }
-.serra::before { background-image: url("assets/cena/serra-dia.png"); }
-.serra::after { background-image: url("assets/cena/serra-noite.png"); }
 .cidade::before { background-image: url("assets/cena/cidade-dia.png"); }
 .cidade::after { background-image: url("assets/cena/cidade-noite.png"); }
-.frente::before { background-image: url("assets/cena/mirante-dia.png"); }
-.frente::after { background-image: url("assets/cena/mirante-noite.png"); }
 .estrelas::after { background-image: url("assets/cena/estrelas.png"); transition-delay: .7s; }
 
 /* Durante a troca, as cores seguem a página em vez de cada botão no seu tempo. */
 .trocando-tema :is(a, button, summary, li, input) { transition: none; }
 
-/* O sol se põe atrás da serra e a lua nasce no mesmo lugar. */
+/* O sol se põe atrás dos prédios e a lua nasce no mesmo lugar. */
 .astro {
   position: absolute;
   width: calc(var(--d) / var(--L) * 100%);
@@ -263,8 +253,8 @@ nav a[aria-current]:hover { text-decoration: none; }
   transition: transform 1.1s cubic-bezier(.45, 0, .4, 1);
   animation: nascer 2.2s var(--ritmo) .1s backwards;
 }
-.sol { --d: 93; --x: 389; --y: 33; background-image: url("assets/cena/sol.png"); }
-.lua { --d: 59; --x: 406; --y: 50; background-image: url("assets/cena/lua.png"); transform: translateY(230%); }
+.sol { --d: 93; --x: 399; --y: 58; background-image: url("assets/cena/sol.png"); }
+.lua { --d: 59; --x: 416; --y: 75; background-image: url("assets/cena/lua.png"); transform: translateY(230%); }
 [data-tema="noite"] .sol { transform: translateY(170%); }
 [data-tema="noite"] .lua { transform: none; transition-delay: .55s; }
 :root:not([data-tema="noite"]) .sol { transition-delay: .55s; }
@@ -296,7 +286,7 @@ nav a[aria-current]:hover { text-decoration: none; }
 }
 [data-tema="noite"] .van { background-image: url("assets/van-noite.png"); }
 
-/* As aves saem de trás da serra e pousam o voo ao lado do sol. */
+/* As aves saem de trás dos prédios e pousam o voo ao lado do sol. */
 .revoada i {
   position: absolute;
   width: calc(11 * var(--t, 1) / var(--L) * 100%);
@@ -312,33 +302,32 @@ nav a[aria-current]:hover { text-decoration: none; }
 .revoada i:nth-child(3) { --x: 373; --y: 77; --t: .7; --v: .78s; }
 .revoada i:nth-child(4) { --x: 354; --y: 99; --t: .8; --v: .7s; }
 .revoada i:nth-child(5) { --x: 344; --y: 104; --t: .55; --v: .9s; }
-.revoada i:nth-child(6) { --x: 542; --y: 60; --t: .8; --v: .66s; }
-.revoada i:nth-child(7) { --x: 553; --y: 65; --t: .55; --v: .84s; }
 @keyframes voo { from { transform: translate(240%, 1500%); } }
 @keyframes asas { 50% { background-position: 100% 0; } }
 
-.panorama .van {
-  width: calc(100% * 36 / 640);
-  bottom: calc(100% * 23 / 432);
-  left: calc(100% * 158 / 640);
-  animation: chegada 2.4s var(--ritmo) .16s backwards;
+/* O gráfico do notebook cresce quando a página abre. */
+.grafico {
+  position: absolute;
+  left: calc((436 + var(--dx)) / var(--L) * 100%);
+  top: calc((230 + var(--dy)) / var(--A) * 100%);
+  width: calc(26 / var(--L) * 100%);
+  height: calc(16 / var(--A) * 100%);
+  background: #fffaf1;
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: crescer 1.4s steps(8) 1.2s backwards;
 }
-@keyframes chegada { from { transform: translate(-220%, 9%); } }
+@keyframes crescer { from { transform: none; } }
 
 /* Ao rolar, o que está longe se afasta mais devagar. */
 @supports (animation-timeline: scroll()) {
-  .estrelas, .nuvens, .nevoa, .serra, .cidade {
+  .estrelas {
+    --longe: 22cqh;
     animation: longe linear both;
     animation-timeline: scroll(root);
     animation-range: 0 100vh;
   }
-  .estrelas, .nuvens { --longe: 22cqh; }
-  .nuvens { --lado: -3cqw; }
-  .nevoa { --longe: 18cqh; --lado: 2.5cqw; }
-  .serra { --longe: 9cqh; }
-  .cidade { --longe: 3cqh; }
   .astro { --longe: 22cqh; animation: nascer 2.2s var(--ritmo) .1s backwards, longe linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100vh; }
-  .panorama .van { --longe: 3cqh; animation: chegada 2.4s var(--ritmo) .16s backwards, longe linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100vh; }
   @keyframes longe { to { translate: var(--lado, 0) var(--longe); } }
 }
 
@@ -819,29 +808,12 @@ dialog[open] { animation: entrada .24s var(--ritmo); }
   .acoes { gap: 24px; }
   .mirante { position: relative; aspect-ratio: 346 / 336; margin-top: 4px; }
   .panorama { --L: 512; --A: 336; --dx: -128; --dy: 36; left: auto; right: 0; transform: none; width: calc(100% * 512 / 346); aspect-ratio: 512 / 336; }
-  .panorama .van {
-    width: calc(100% * 36 / 512);
-    bottom: calc(100% * 17 / 336);
-    left: calc(100% * 190 / 512);
-    animation-name: chegada-movel, longe;
-  }
-  .nuvens::before { background-image: url("assets/cena/nuvens-dia-mobile.png"); }
-  .nuvens::after { background-image: url("assets/cena/nuvens-noite-mobile.png"); }
-  .nevoa::before { background-image: url("assets/cena/nevoa-dia-mobile.png"); }
-  .nevoa::after { background-image: url("assets/cena/nevoa-noite-mobile.png"); }
-  .serra::before { background-image: url("assets/cena/serra-dia-mobile.png"); }
-  .serra::after { background-image: url("assets/cena/serra-noite-mobile.png"); }
   .cidade::before { background-image: url("assets/cena/cidade-dia-mobile.png"); }
   .cidade::after { background-image: url("assets/cena/cidade-noite-mobile.png"); }
-  .frente::before { background-image: url("assets/cena/mirante-dia-mobile.png"); }
-  .frente::after { background-image: url("assets/cena/mirante-noite-mobile.png"); }
   .estrelas::after { background-image: url("assets/cena/estrelas-mobile.png"); }
   .cidade i:nth-child(1) { background-image: url("assets/cena/luzes-1-mobile.png"); }
   .cidade i:nth-child(2) { background-image: url("assets/cena/luzes-2-mobile.png"); }
   .cidade i:nth-child(3) { background-image: url("assets/cena/luzes-3-mobile.png"); }
-  /* No recorte estreito, a ponte faz parte do primeiro plano. */
-  .panorama .van { z-index: 1; --longe: 0px; }
-  @keyframes chegada-movel { from { transform: translate(-180%, -18%); } }
   .secao { padding-block: 64px; }
   h2 { font-size: 2.25rem; }
   p { font-size: 1rem; }
