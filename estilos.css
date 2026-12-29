@@ -166,7 +166,8 @@ img { display: block; max-width: 100%; height: auto; }
   min-height: calc(var(--barra) - 1px);
 }
 .assinatura { justify-self: start; }
-.assinatura svg { display: block; width: auto; height: 40px; }
+.assinatura svg { display: block; width: auto; height: 60px; }
+.assinatura .frase { fill: var(--secundario); }
 nav, .acoes-topo, .acoes { display: flex; align-items: center; }
 nav { gap: clamp(20px, 2vw, 36px); font-size: .9375rem; font-weight: 500; }
 nav a { padding-block: 12px; position: relative; white-space: nowrap; }
@@ -749,6 +750,7 @@ dialog[open] { animation: entrada .24s var(--ritmo); }
 }
 @media (max-width: 1240px) {
   .barra { gap: 16px; display: flex; justify-content: space-between; }
+  .assinatura svg { height: 54px; }
   nav { gap: 20px; }
   .acoes-topo { gap: 8px; }
   .conversa { padding-inline: 16px; gap: 8px; }
@@ -806,7 +808,7 @@ dialog[open] { animation: entrada .24s var(--ritmo); }
 @media (max-width: 760px) {
   :root { --largura: calc(100% - 48px); --barra: 68px; }
   .barra { gap: 4px; }
-  .assinatura svg { height: 36px; }
+  .assinatura svg { height: 48px; }
   .conversa { display: none; }
   .contato-movel { display: block; }
   .acoes-topo { gap: 0; }
@@ -909,7 +911,7 @@ dialog[open] { animation: entrada .24s var(--ritmo); }
 }
 @media (max-width: 380px) {
   :root { --largura: calc(100% - 36px); }
-  .assinatura svg { height: 32px; }
+  .assinatura svg { height: 40px; }
   .acoes { gap: 12px; font-size: .875rem; }
   .acoes .botao { padding-inline: 12px; gap: 8px; }
   .acoes .link { gap: 4px; }
